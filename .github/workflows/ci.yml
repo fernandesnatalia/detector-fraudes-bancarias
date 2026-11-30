@@ -1,0 +1,62 @@
+name: CI - Detector de Fraudes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validar-notebook:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obter código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Verificar arquivos obrigatórios
+        run: |
+          test -f ml/detector_fraudes.ipynb
+          test -f ml/transacoes_equipe_02.csv
+
+      - name: Validar estrutura e sintaxe do notebook
+        run: |
+          python - <<'PY'
+          import ast
+          import nbformat
+
+          notebook = nbformat.read(
+              "ml/detector_fraudes.ipynb",
+              as_version=4
+          )
+
+          nbformat.validate(notebook)
+
+          for index, cell in enumerate(notebook.cells, start=1):
+              if cell.cell_type == "code":
+                  ast.parse(cell.source, filename=f"Celula {index}")
+
+          print("Estrutura e sintaxe do notebook validadas com sucesso.")
+          PY
+
+      - name: Validar dataset
+        run: |
+          python - <<'PY'
+          import pandas as pd
+
+          df = pd.read_csv("ml/transacoes_equipe_02.csv")
+
+          if df.empty:
+              raise ValueError("O dataset está vazio.")
+
+          print("Dataset validado com sucesso.")
+          print(f"Registros: {len(df)}")
+          PY

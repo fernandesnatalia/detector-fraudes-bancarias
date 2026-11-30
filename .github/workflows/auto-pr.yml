@@ -1,0 +1,39 @@
+name: Auto Pull Request
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  criar-pull-request:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Criar Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_PR_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          BASE_BRANCH: develop
+        run: |
+          PR=$(gh pr list \
+            --head "$BRANCH" \
+            --base "$BASE_BRANCH" \
+            --state open \
+            --json number \
+            --jq '.[0].number // empty')
+
+          if [ -n "$PR" ]; then
+            echo "Pull Request #$PR já existe."
+          else
+            gh pr create \
+              --base "$BASE_BRANCH" \
+              --head "$BRANCH" \
+              --title "Merge: $BRANCH → $BASE_BRANCH" \
+              --body "Pull Request criado automaticamente após push na branch $BRANCH."
+          fi
