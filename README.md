@@ -1,267 +1,334 @@
-# Detector de Fraudes Bancárias — Banco Elas
+# Detector de Fraudes Bancárias - Banco Elas
 
-Projeto de Machine Learning desenvolvido para identificar possíveis fraudes em transações bancárias, utilizando análise de dados e algoritmos de classificação supervisionada.
+Modelo de Machine Learning aplicado à segurança de transações bancárias, com foco na identificação de padrões associados a fraudes por meio da análise de dados e de algoritmos de classificação supervisionada.
 
-A solução realiza o pré-processamento dos dados, a análise exploratória, a criação de novas variáveis, o treinamento e a avaliação de modelos, além da persistência do modelo selecionado para realizar previsões de novas transações.
+A solução contempla o pré-processamento de dados transacionais, análise exploratória de dados (EDA), Feature Engineering, treinamento e avaliação comparativa de modelos de classificação binária, utilizando Decision Tree, Random Forest e Logistic Regression.
 
-## Objetivo
+A abordagem inclui One-Hot Encoding, validação cruzada estratificada, análise de métricas de desempenho, ponderação de classes, avaliação de limiares de classificação e persistência do modelo selecionado para inferência de novas transações e estimativa da probabilidade de fraude.
 
-Desenvolver um modelo de classificação capaz de identificar transações bancárias suspeitas, contribuindo para a prevenção de fraudes e a segurança das operações financeiras.
+## Principais resultados
 
-O projeto utiliza aprendizado supervisionado para classificar as transações em duas categorias:
-
-- **0 — Normal:** transação considerada legítima.
-- **1 — Fraude:** transação identificada como fraudulenta.
-
-Um dos objetivos específicos da equipe é investigar a proporção do saldo bancário comprometida por uma transação, utilizando essa informação na construção de atributos para o modelo.
-
-## Tecnologias utilizadas
-
-As principais tecnologias e ferramentas utilizadas no desenvolvimento do projeto foram:
-
-- **Python:** linguagem de programação.
-- **Google Colab:** ambiente de desenvolvimento e execução do notebook.
-- **Pandas:** manipulação e análise dos dados.
-- **NumPy:** operações numéricas.
-- **Matplotlib:** visualização de dados.
-- **Seaborn:** construção de gráficos estatísticos.
-- **Scikit-learn:** preparação dos dados, treinamento e avaliação dos modelos de Machine Learning.
-- **Joblib:** serialização e persistência do modelo.
-- **Git e GitHub:** controle de versão e colaboração.
-- **GitHub Actions:** execução de verificações automatizadas.
+| Indicador | Resultado |
+|---|---:|
+| Transações analisadas após o tratamento | 1.285 |
+| Algoritmos comparados além do baseline | 3 |
+| Modelo selecionado | Decision Tree |
+| Accuracy no conjunto de teste | 98,96% |
+| Precision no conjunto de teste | 92,86% |
+| Recall no conjunto de teste | 81,25% |
+| F1-Score no conjunto de teste | 86,67% |
+| Ganho de Recall com Feature Engineering (validação cruzada) | +15,27 p.p. |
 
 ## Dataset
 
-O projeto utiliza o arquivo `transacoes_equipe_02.csv`, composto por dados de transações bancárias simuladas.
+Base de dados composta por transações bancárias simuladas, realizadas entre maio e outubro de 2026.
 
-O conjunto de dados contém informações utilizadas para identificar padrões associados a transações normais e fraudulentas.
+| Característica | Valor |
+|---|---:|
+| Transações na base original | 1.298 |
+| Transações após o tratamento | 1.285 |
+| Transações legítimas | 1.233 |
+| Transações fraudulentas | 52 |
+| Taxa de fraude | 4,05% |
+| Atributos originais | 15 |
+| Features após o pré-processamento | 29 |
 
-A variável-alvo utilizada na classificação é `suspeita`, que representa o resultado esperado para cada transação.
+A base apresenta um desbalanceamento de classes, com predominância de transações legítimas, tornando a acurácia isolada insuficiente para avaliar a capacidade de detecção de fraudes.
 
-## Funcionalidades
+A variável-alvo `suspeita` representa a rotulagem das transações:
 
-O projeto foi desenvolvido seguindo as etapas de um pipeline de Machine Learning.
+- `0` - Transação legítima.
+- `1` - Transação fraudulenta.
 
-### 1. Data Cleaning
+## Pipeline de Machine Learning
 
-- Inspeção inicial dos dados.
-- Tratamento de valores ausentes.
-- Padronização de dados categóricos.
-- Tratamento de registros duplicados.
-- Identificação e tratamento de valores inválidos.
-- Implementação da função `limpar()` para organizar o processo de limpeza.
+- **Data Cleaning:** tratamento de inconsistências, valores ausentes, duplicidades e valores inválidos, além da padronização de dados categóricos.
 
-### 2. Exploratory Data Analysis (EDA)
+- **Exploratory Data Analysis (EDA):** investigação de padrões transacionais e identificação de atributos associados a fraudes.
 
-- Análise da taxa geral de fraude.
-- Investigação de padrões de comportamento associados às fraudes.
-- Análise de transações por agrupamentos.
-- Identificação de características relevantes para a classificação.
+- **Feature Engineering:** construção dos atributos `hora`, `dia_semana` e `prop_saldo`, incorporando características temporais e a proporção entre o valor da transação e o saldo bancário.
 
-### 3. Feature Engineering
+- **Data Preprocessing:** preparação das features e do target, exclusão de identificadores, One-Hot Encoding e divisão estratificada dos dados em conjuntos de treinamento (70%) e teste (30%).
 
-Criação de novos atributos para melhorar a capacidade de identificação de transações suspeitas.
+- **Model Training:** estabelecimento do Baseline Model com `DummyClassifier` e treinamento dos modelos `DecisionTreeClassifier` e `RandomForestClassifier`.
 
-Um dos pontos investigados pela equipe foi a proporção do saldo bancário comprometida pela transação, relacionando o valor movimentado ao saldo disponível antes da operação.
+- **Model Evaluation:** avaliação por meio de Accuracy, Precision, Recall, F1-Score, Confusion Matrix e Stratified K-Fold Cross-Validation com cinco divisões.
 
-### 4. Data Preprocessing
+- **Model Selection:** seleção do modelo considerando o desempenho preditivo e o impacto dos erros de classificação no contexto bancário.
 
-- Preparação das variáveis preditoras (features).
-- Definição da variável-alvo (target).
-- Aplicação de One-Hot Encoding.
-- Separação dos dados em conjuntos de treinamento e teste.
+- **Model Persistence and Inference:** serialização do modelo e da estrutura das features para classificação de novas transações e estimativa da probabilidade de fraude.
 
-### 5. Model Training
+- **Classification Threshold Tuning:** avaliação dos limiares de classificação de 0,5, 0,3 e 0,1 e seus impactos sobre as métricas e os erros de classificação.
 
-Treinamento dos modelos de classificação supervisionada, incluindo:
+- **Advanced Model Evaluation:** avaliação de Logistic Regression com `StandardScaler` em um Pipeline e Random Forest com ponderação de classes (`class_weight="balanced"`).
 
-- Dummy Classifier, utilizado como modelo de referência (baseline).
-- Decision Tree Classifier.
-- Random Forest Classifier.
+## Resultados da análise exploratória
 
-### 6. Model Evaluation
+A análise exploratória identificou dois padrões relevantes associados às fraudes presentes no dataset.
 
-Avaliação e comparação dos modelos utilizando métricas de desempenho, incluindo:
+### Padrão principal
 
-- Accuracy.
-- Precision.
-- Recall.
-- Matriz de confusão.
-- Validação cruzada estratificada (Stratified K-Fold).
+Transferências Pix para contas de destino novas, cujo valor compromete mais de 80% do saldo disponível da cliente.
 
-### 7. Model Selection
+### Padrão secundário
 
-Seleção do modelo definitivo considerando seu desempenho preditivo e o impacto dos erros de classificação para o negócio.
+Transferências Pix para contas de destino novas, realizadas durante a madrugada, entre 0h e 4h, predominantemente de baixo valor.
 
-### 8. Model Persistence and Inference
+| Característica analisada | Taxa de fraude |
+|---|---:|
+| Taxa geral do dataset | 4,05% |
+| Transferências Pix | 6,8% |
+| Transações superiores a R$ 1.000 | 13,0% |
+| Transações realizadas durante a madrugada (0h às 5h) | 18,7% |
+| Transações para contas de destino novas | 22,6% |
+| Transações com `prop_saldo` superior a 0,8 | 31,9% |
+| Destino novo combinado com `prop_saldo` superior a 0,8 | 100% |
 
-- Treinamento definitivo do modelo selecionado.
-- Serialização do modelo com Joblib.
-- Persistência da estrutura de colunas utilizadas no treinamento.
-- Implementação da função `prever()` para classificação de novas transações.
-- Estimativa da probabilidade de fraude.
-- Testes de previsão com novas entradas.
+As 36 transações que combinaram destino novo e `prop_saldo` superior a 0,8 estavam rotuladas como fraudulentas na base tratada, representando 69,23% das fraudes identificadas no dataset.
+
+Os resultados correspondem aos padrões observados na base simulada e não constituem regras universais de identificação de fraudes bancárias.
+
+## Desempenho dos modelos
+
+### Avaliação no conjunto de teste
+
+| Modelo | Accuracy | Precision | Recall | F1-Score |
+|---|---:|---:|---:|---:|
+| Dummy Classifier | 95,85% | 0,00% | 0,00% | 0,00% |
+| Decision Tree | 98,96% | 92,86% | 81,25% | 86,67% |
+
+As métricas Precision, Recall e F1-Score correspondem à classe positiva (fraude).
+
+Apesar da elevada acurácia, o Dummy Classifier não identificou nenhuma fraude, evidenciando a inadequação da Accuracy como métrica isolada em problemas de classificação com classes desbalanceadas.
+
+### Matriz de confusão - Decision Tree
+
+| Classe real / Classe prevista | Normal | Fraude |
+|---|---:|---:|
+| Normal | 369 | 1 |
+| Fraude | 3 | 13 |
+
+A Decision Tree identificou corretamente 13 das 16 fraudes presentes no conjunto de teste, com três falsos negativos e um falso positivo.
+
+### Validação cruzada estratificada
+
+Resultados médios obtidos por meio de Stratified K-Fold Cross-Validation, com cinco divisões:
+
+| Modelo | Precision | Recall |
+|---|---:|---:|
+| Decision Tree | 86,51% | 81,09% |
+| Random Forest | 98,00% | 69,45% |
+| Logistic Regression com `StandardScaler` | 78,33% | 59,82% |
+| Random Forest com `class_weight="balanced"` | 98,00% | 69,45% |
+
+A Decision Tree apresentou o maior Recall médio entre os modelos avaliados. A ponderação de classes não alterou os resultados médios apresentados pela Random Forest, enquanto a Logistic Regression apresentou desempenho inferior à Decision Tree em ambas as métricas.
+
+### Impacto do Feature Engineering
+
+Avaliação da contribuição da feature `prop_saldo` para o desempenho da Decision Tree por meio de validação cruzada:
+
+| Configuração | Precision | Recall |
+|---|---:|---:|
+| Sem `prop_saldo` | 77,51% | 65,82% |
+| Com `prop_saldo` | 86,51% | 81,09% |
+| **Ganho em pontos percentuais** | **+9,00 p.p.** | **+15,27 p.p.** |
+
+A inclusão da feature proporcionou ganhos nas duas métricas avaliadas, evidenciando a contribuição da engenharia de atributos para o desempenho preditivo.
+
+### Ajuste dos limiares de classificação
+
+Avaliação de diferentes pontos de corte aplicados às probabilidades estimadas pela Decision Tree no conjunto de teste, sem modificar ou retreinar o modelo.
+
+| Threshold | Precision | Recall | TN | FP | FN | TP |
+|---|---:|---:|---:|---:|---:|---:|
+| 0,5 | 92,86% | 81,25% | 369 | 1 | 3 | 13 |
+| 0,3 | 76,47% | 81,25% | 366 | 4 | 3 | 13 |
+| 0,1 | 56,00% | 87,50% | 359 | 11 | 2 | 14 |
+
+- **TN:** verdadeiros negativos.
+- **FP:** falsos positivos.
+- **FN:** falsos negativos.
+- **TP:** verdadeiros positivos.
+
+A redução do limiar para 0,3 aumentou a quantidade de falsos positivos sem proporcionar ganhos de Recall.
+
+O limiar de 0,1 elevou o Recall em 6,25 pontos percentuais, permitindo identificar uma fraude adicional ao custo de dez falsos positivos adicionais em relação ao limiar de 0,5.
+
+Os resultados evidenciam o trade-off entre a capacidade de detecção de fraudes e a classificação incorreta de transações legítimas.
+
+A comparação dos limiares possui caráter exploratório, uma vez que foi realizada sobre o conjunto de teste, sem uma validação independente do limiar selecionado.
 
 ## Modelo selecionado
 
-Após a avaliação comparativa, o modelo selecionado para a solução foi o **DecisionTreeClassifier**.
+A Decision Tree foi selecionada com base no desempenho preditivo e no impacto dos erros de classificação no contexto bancário:
 
-Os resultados obtidos na validação cruzada estratificada foram:
+- **Falso positivo (FP):** classificação de uma transação legítima como suspeita, podendo gerar bloqueios indevidos e custos operacionais.
+- **Falso negativo (FN):** classificação de uma transação fraudulenta como legítima, podendo resultar em perdas financeiras para a cliente e para a instituição.
 
-| Parâmetro | Resultado |
+A seleção priorizou o Recall, considerando o impacto financeiro das fraudes não detectadas, sem desconsiderar a Precision.
+
+O limiar de classificação de 0,5 foi mantido por apresentar maior Precision entre os limiares avaliados, preservando uma capacidade de detecção de fraudes considerada adequada diante do trade-off entre falsos positivos e falsos negativos.
+
+### Configuração do modelo
+
+```python
+DecisionTreeClassifier(
+    max_depth=4,
+    random_state=42
+)
+```
+
+- **Base de treinamento final:** 1.285 transações.
+- **Features:** 29.
+- **Classification Threshold:** 0,5.
+- **Modelo serializado:** `modelo_fraude.joblib`.
+- **Estrutura das features:** `colunas.joblib`.
+
+## Fluxo de inferência
+
+```mermaid
+flowchart TD
+    A[Nova transação bancária] --> B[Validação e tratamento dos dados]
+    B --> C[Feature Engineering]
+    C --> D[One-Hot Encoding]
+    D --> E[Alinhamento das features]
+    E --> F[Decision Tree]
+    F --> G[Estimativa da probabilidade de fraude]
+    G --> H{Probabilidade >= 0.5?}
+    H -->|Sim| I[Transação suspeita]
+    H -->|Não| J[Transação normal]
+```
+
+A função `prever()` recebe os dados de uma transação bancária em um dicionário Python, aplica as transformações necessárias, alinha as features à estrutura utilizada no treinamento e realiza a inferência com o modelo persistido.
+
+O resultado contém a classificação da transação e a probabilidade estimada de fraude.
+
+### Exemplos de inferência
+
+**Transação com características do padrão de fraude:**
+
+| Atributo | Valor |
 |---|---|
-| Modelo | DecisionTreeClassifier |
-| Precision média | 86,51% |
-| Recall médio | 81,09% |
-| Validação | Stratified K-Fold (5 folds) |
-| Max depth | 4 |
-| Random state | 42 |
-| Limiar de classificação | 0,5 |
+| Tipo de transação | Transferência |
+| Modalidade | Pix |
+| Conta de destino | Nova |
+| Valor da transação | R$ 4.500,00 |
+| Saldo anterior | R$ 5.000,00 |
+| Proporção do saldo | 90% |
 
-O limiar de classificação utilizado inicialmente é de 0,5:
+```python
+{
+    "suspeita": True,
+    "probabilidade": 1.0
+}
+```
 
-- **Probabilidade inferior a 50%:** transação classificada como normal.
-- **Probabilidade igual ou superior a 50%:** transação classificada como suspeita.
+**Transação com características de uma operação legítima:**
 
-## Estrutura do projeto
+| Atributo | Valor |
+|---|---|
+| Tipo de transação | Transferência |
+| Modalidade | Pix |
+| Conta de destino | Conhecida |
+| Valor da transação | R$ 150,00 |
+| Saldo anterior | R$ 5.000,00 |
+| Proporção do saldo | 3% |
 
-A organização dos principais arquivos e diretórios do repositório é apresentada abaixo:
+```python
+{
+    "suspeita": False,
+    "probabilidade": 0.003
+}
+```
+
+## Estrutura do repositório
 
 ```text
 detector-fraudes-bancarias/
-│
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml
-│       └── auto-pr.yml
-│
+│       ├── auto-pr.yml          
+│       └── ci.yml               
 ├── ml/
-│   ├── detector_fraudes.ipynb
-│   ├── transacoes_equipe_02.csv
-│   ├── modelo_fraude.joblib
-│   └── colunas.joblib
-│
+│   ├── detector_fraudes.ipynb   
+│   ├── transacoes_equipe_02.csv  
+│   ├── modelo_fraude.joblib     
+│   └── colunas.joblib           
 ├── .gitignore
-├── requirements.txt
+├── requirements.txt            
 └── README.md
 ```
 
-### Principais arquivos
+## Tecnologias e ferramentas
 
-- `detector_fraudes.ipynb`: notebook principal, contendo as etapas de desenvolvimento do projeto.
-- `transacoes_equipe_02.csv`: conjunto de dados utilizado na análise e no treinamento.
-- `modelo_fraude.joblib`: arquivo com o modelo definitivo serializado.
-- `colunas.joblib`: arquivo com a estrutura de colunas utilizada pelo modelo.
-- `requirements.txt`: declaração das dependências do projeto.
-- `.gitignore`: definição dos arquivos e diretórios ignorados pelo Git.
-- `ci.yml`: workflow de validação automatizada.
-- `auto-pr.yml`: workflow relacionado à criação automática de Pull Requests.
-- `README.md`: documentação do projeto.
+### Ciência de Dados e Machine Learning
 
-## Como executar o projeto
+- Python
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Scikit-learn
+- Joblib
 
-O desenvolvimento e a execução do projeto são realizados no Google Colab, com os arquivos versionados no GitHub.
+### Ambiente de desenvolvimento
 
-### 1. Acessar o repositório
+- Google Colab
+- Jupyter Notebook
 
-Acesse o repositório do projeto no GitHub:
+### Engenharia de Software e versionamento
 
-https://github.com/fernandesnatalia/detector-fraudes-bancarias
+- Git
+- GitHub
+- GitHub Actions
+- nbformat
 
-É necessário possuir permissão de acesso ao repositório.
+## Execução
 
-### 2. Abrir o notebook no Google Colab
+### Google Colab
 
-- Localize o arquivo `ml/detector_fraudes.ipynb` no repositório.
-- Abra o notebook no Google Colab.
+1. Acesse o [Google Colab](https://colab.research.google.com/).
+2. Abra o notebook `ml/detector_fraudes.ipynb`.
+3. Faça o upload do dataset `transacoes_equipe_02.csv` no ambiente de execução.
+4. Instale as dependências nas versões declaradas no `requirements.txt`.
+5. Execute todas as células do notebook.
 
-### 3. Instalar as dependências
+### Ambiente local
 
-As dependências utilizadas no projeto estão declaradas no arquivo `requirements.txt`.
+Instale as dependências a partir da raiz do repositório:
 
-A instalação deve seguir as instruções disponíveis no ambiente Google Colab e no próprio notebook.
+```bash
+pip install -r requirements.txt
+```
 
-### 4. Executar o notebook
+Abra o notebook em um ambiente Jupyter, utilizando o diretório `ml/` como diretório de trabalho, e execute todas as células.
 
-Execute as células do notebook na ordem apresentada, respeitando as etapas do pipeline:
+A execução contempla o pipeline de Machine Learning, a avaliação comparativa dos modelos, a análise dos limiares de classificação, a geração dos arquivos `.joblib` e os testes de inferência.
 
-1. Configuração inicial.
-2. Data Cleaning.
-3. Exploratory Data Analysis (EDA).
-4. Model Training.
-5. Model Evaluation.
-6. Model Persistence and Inference.
+## Integração Contínua (CI)
 
-O notebook contém as implementações e análises necessárias para acompanhar o desenvolvimento da solução.
+Integração contínua implementada com GitHub Actions para automatizar validações técnicas, verificar a integridade dos arquivos e controlar a integração das alterações ao repositório.
 
-### 5. Realizar previsões
+### Validações automatizadas
 
-Após a persistência do modelo, a função `prever()` pode ser utilizada para classificar novas transações e estimar a probabilidade de fraude, conforme a estrutura de entrada definida no notebook.
+- Instalação das dependências Python com cache.
+- Verificação da existência dos arquivos obrigatórios.
+- Validação estrutural do notebook com `nbformat`.
+- Validação da sintaxe Python das células de código.
+- Verificação da integridade básica do dataset.
 
-**Observação:** o projeto não possui uma aplicação web, frontend ou backend independente. Sua execução ocorre por meio do notebook no Google Colab.
+### Automação e controle de integração
 
-## Comandos úteis
+- Criação automatizada de Pull Requests.
+- Desenvolvimento em feature branches.
+- Padronização de commits com Conventional Commits.
+- Proteção das branches `main` e `develop`.
+- Obrigatoriedade de Code Review e aprovação dos Pull Requests.
+- Obrigatoriedade de resolução dos comentários de revisão.
+- Obrigatoriedade de aprovação das validações da CI antes do merge.
 
-O fluxo de desenvolvimento deste projeto utiliza principalmente o Google Colab e o GitHub.
+## Desenvolvedoras
 
-Não há comandos de inicialização de servidor ou frontend, pois a solução é executada em notebook.
+|[<img src="https://avatars.githubusercontent.com/u/154462801?v=4" width=115><br><sub>Isabela</sub>](https://github.com/isabelasiilva) | [<img src="https://avatars.githubusercontent.com/u/171888867?v=4" width=115><br><sub>Kerou</sub>](https://github.com/kerouavila) | [<img src="https://avatars.githubusercontent.com/u/92062517?v=4" width=115><br><sub>Mirian</sub>](https://github.com/MirianCr) | [<img src="https://media.licdn.com/dms/image/v2/D4D03AQFOoas8LcvvYg/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1673640158171?e=1797465600&v=beta&t=BCKpwrNKjUuaL_9j7YnKLtukCQokWsMDlGC8v0wvCFg" width=115><br><sub>Natália</sub>](https://github.com/oliveiranatalia) | [<img src="https://avatars.githubusercontent.com/u/333580541?v=4" width=115><br><sub>Patrícia</sub>](https://github.com/patriciajessicabz) |
+| :---: | :---: | :---: | :---: | :---: |
 
-Os comandos específicos de instalação e execução local não estão documentados nesta versão.
-
-## Integração frontend e backend
-
-O projeto não possui integração entre frontend e backend.
-
-A solução foi desenvolvida como um componente de Machine Learning executado em notebook, responsável pelo processamento dos dados, treinamento, avaliação e inferência de transações.
-
-## Validação funcional
-
-As funcionalidades implementadas foram verificadas e os requisitos obrigatórios do projeto foram atendidos.
-
-- O notebook executa integralmente sem erros.
-- Os requisitos obrigatórios do projeto foram atendidos.
-- As métricas e análises estão documentadas.
-- A escolha do modelo definitivo está justificada.
-- Os arquivos Joblib correspondem ao modelo definitivo.
-- A função `prever()` foi testada e validada.
-- As dependências estão declaradas corretamente.
-- A versão do Scikit-learn é compatível com o modelo serializado.
-- O README está atualizado.
-
-## Validação automatizada (CI)
-
-O projeto utiliza GitHub Actions para executar verificações automatizadas durante o processo de integração das alterações.
-
-As seguintes validações foram concluídas:
-
-- Instalação das dependências.
-- Verificação dos arquivos obrigatórios.
-- Validação estrutural do notebook.
-- Validação da sintaxe Python.
-- Validação da leitura e integridade básica do dataset.
-- Aprovação do check `validar-notebook`.
-
-## Próximos passos
-
-Como possibilidades de evolução do projeto, podem ser considerados:
-
-- Avaliação periódica do desempenho do modelo com novos dados.
-- Investigação de novos atributos que possam contribuir para a identificação de fraudes.
-- Ajuste do limiar de classificação conforme as necessidades do negócio.
-- Evolução da solução para uma aplicação integrada a outros sistemas, caso esse escopo seja definido futuramente.
-
-
-## Considerações finais
-
-O projeto permitiu aplicar conceitos de análise de dados e aprendizado de máquina em um cenário de detecção de fraudes bancárias, percorrendo as principais etapas de desenvolvimento de um modelo supervisionado, desde a preparação dos dados até a persistência e inferência.
-
-A solução consolida os conhecimentos trabalhados durante o bootcamp ElasTech, utilizando ferramentas e práticas de desenvolvimento colaborativo.
-
-## Autoria
-
-Projeto desenvolvido colaborativamente pela equipe ElasTech — Equipe 6.
-
-**Desenvolvedoras:**
-
-|[<img src="https://avatars.githubusercontent.com/u/154462801?v=4" width=115><br><sub>Isabela</sub>](https://github.com/isabelasiilva) | [<img src="https://avatars.githubusercontent.com/u/171888867?v=4" width=115><br><sub>Kerou</sub>](https://github.com/kerouavila) | [<img src="https://avatars.githubusercontent.com/u/92062517?v=4" width=115><br><sub>Mirian</sub>](https://github.com/MirianCr) | [<img src="https://media.licdn.com/dms/image/v2/D4D03AQFOoas8LcvvYg/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1673640158171?e=1797465600&v=beta&t=BCKpwrNKjUuaL_9j7YnKLtukCQokWsMDlGC8v0wvCFg" width=115><br><sub>Natália</sub>](https://github.com/oliveiranatalia) | [<img src="https://avatars.githubusercontent.com/u/333580541?v=4" width=115><br><sub>Patrícia</sub>](https://github.com/patriciajessicabz)
-| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------: |:----------------------------------------------------------------------------------------------------------------------------------------------: |
